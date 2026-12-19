@@ -1,31 +1,25 @@
-name: Check for broken links on site
+name: Verify published academic pages
 
 on:
-  workflow_run:
-    workflows: [Deploy site]
-    types: [completed]
+  workflow_dispatch:
 
 permissions:
   contents: read
-  actions: read
 
 jobs:
-  check-links-on-site:
-    # https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#running-a-workflow-based-on-the-conclusion-of-another-workflow
-    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request' }}
-    # available images: https://github.com/actions/runner-images#available-images
+  check-published:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout 🛎️
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
-      - name: Download validated build
-        uses: actions/download-artifact@v4
+          persist-credentials: false
+      - uses: actions/checkout@v4
         with:
-          name: built-site
-          path: _site
-          github-token: ${{ github.token }}
-          run-id: ${{ github.event.workflow_run.id }}
-      - name: Check generated links and assets
-        run: python3 scripts/check_site.py _site --site-url https://longkukuhi.github.io/
+          ref: gh-pages
+          path: _published
+          persist-credentials: false
+      - name: Check approved files, Git tree and local links
+        run: |
+          python3 scripts/prepare_academic.py _published --published-checkout
+          python3 scripts/check_site.py _published --site-url https://longkuku.com/
