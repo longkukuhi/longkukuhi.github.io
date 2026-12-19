@@ -1,4 +1,3 @@
 User-agent: *
-Disallow:
-
-Sitemap: https://longkukuhi.github.io/sitemap.xml
+Allow: /
+Sitemap: https://longkuku.com/sitemap.xml
